@@ -154,6 +154,9 @@ end
 
 Clenshaw(c::Number, A, B, C, X, p) = Clenshaw([c], A, B, C, X, p)
 
+# converts lazily, e.g. so that Eye{ComplexF64}(∞) * M is a Clenshaw, instead of attempting to copy the entries
+AbstractMatrix{T}(M::Clenshaw) where T = Clenshaw(convert(AbstractVector{T}, M.c), M.A, M.B, M.C, convert(AbstractMatrix{T}, M.X), convert(T, M.p0))
+
 copy(M::Clenshaw) = M
 size(M::Clenshaw) = size(M.X)
 axes(M::Clenshaw) = axes(M.X)

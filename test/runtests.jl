@@ -12,6 +12,16 @@ T = (N,z) -> forwardrecurrence(N, rec_T..., z)
     X = SymTridiagonal(Fill(0.0,∞), Fill(1/2,∞))
     C = Clenshaw([1,2,3], rec_U..., X)
     @test C[1:4,1:4] isa BandedMatrix
+
+    @testset "conversion" begin
+        for D in (AbstractMatrix{ComplexF64}(C), convert(AbstractMatrix{ComplexF64}, C), AbstractArray{ComplexF64}(C))
+            @test D isa Clenshaw{ComplexF64}
+            @test D[1:4,1:4] == C[1:4,1:4]
+        end
+        D = Diagonal(Ones{ComplexF64}(∞)) * C
+        @test D isa Clenshaw{ComplexF64}
+        @test D[1:4,1:4] == C[1:4,1:4]
+    end
 end
 
 @testset "clenshaw" begin
